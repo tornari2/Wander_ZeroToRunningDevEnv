@@ -1,0 +1,685 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Set Up Docker Infrastructure",
+        "description": "Create Docker Compose configuration for all services.",
+        "details": "Create a `docker-compose.yml` file defining services for frontend, backend, PostgreSQL, and Redis. Configure internal networking and port mappings. Ensure PostgreSQL and Redis start first, followed by the backend and frontend.",
+        "testStrategy": "Run `docker-compose up` and verify all services start correctly. Check internal networking by pinging services from each other.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define PostgreSQL and Redis Services",
+            "description": "Create Docker Compose configurations for PostgreSQL and Redis services.",
+            "dependencies": [],
+            "details": "Add PostgreSQL and Redis services to `docker-compose.yml`. Set up environment variables, volumes, and port mappings. Ensure these services start first.",
+            "status": "done",
+            "testStrategy": "Run `docker-compose up` and verify PostgreSQL and Redis start without errors."
+          },
+          {
+            "id": 2,
+            "title": "Configure Backend Service in Docker Compose",
+            "description": "Add backend service configuration to Docker Compose file.",
+            "dependencies": [
+              1
+            ],
+            "details": "Define the backend service in `docker-compose.yml`. Set up dependencies on PostgreSQL and Redis. Configure environment variables and port mappings.",
+            "status": "done",
+            "testStrategy": "Ensure backend service starts correctly and connects to PostgreSQL and Redis."
+          },
+          {
+            "id": 3,
+            "title": "Configure Frontend Service in Docker Compose",
+            "description": "Add frontend service configuration to Docker Compose file.",
+            "dependencies": [
+              2
+            ],
+            "details": "Define the frontend service in `docker-compose.yml`. Set up dependencies on the backend service. Configure environment variables and port mappings.",
+            "status": "done",
+            "testStrategy": "Verify frontend service starts and connects to the backend service."
+          },
+          {
+            "id": 4,
+            "title": "Set Up Internal Networking",
+            "description": "Configure internal networking for all services in Docker Compose.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Ensure all services can communicate internally. Define networks in `docker-compose.yml` and assign services to the appropriate network.",
+            "status": "done",
+            "testStrategy": "Ping services from each other to verify internal networking."
+          },
+          {
+            "id": 5,
+            "title": "Verify Service Startup Order",
+            "description": "Ensure services start in the correct order using Docker Compose.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Configure `depends_on` in `docker-compose.yml` to ensure PostgreSQL and Redis start before the backend, and the backend starts before the frontend.",
+            "status": "done",
+            "testStrategy": "Run `docker-compose up` and check logs to confirm the correct startup order."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Define Container Configurations",
+        "description": "Create Dockerfiles for frontend and backend services.",
+        "details": "Create `frontend/Dockerfile` using Node 20 Alpine with Vite setup. Create `backend/Dockerfile` using Node 20 Alpine with tsx for hot reload. Configure volume mounts for source code and node_modules.",
+        "testStrategy": "Build each Dockerfile and ensure containers start without errors. Verify volume mounts by checking file changes reflect inside containers.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Frontend Dockerfile",
+            "description": "Develop a Dockerfile for the frontend service using Node 20 Alpine with Vite setup.",
+            "dependencies": [],
+            "details": "Create a Dockerfile in the frontend directory using Node 20 Alpine. Set up Vite for the build process.",
+            "status": "done",
+            "testStrategy": "Build the Dockerfile and ensure the container starts without errors."
+          },
+          {
+            "id": 2,
+            "title": "Create Backend Dockerfile",
+            "description": "Develop a Dockerfile for the backend service using Node 20 Alpine with tsx for hot reload.",
+            "dependencies": [],
+            "details": "Create a Dockerfile in the backend directory using Node 20 Alpine. Use tsx for hot reloading during development.",
+            "status": "done",
+            "testStrategy": "Build the Dockerfile and ensure the container starts without errors."
+          },
+          {
+            "id": 3,
+            "title": "Configure Frontend Volume Mounts",
+            "description": "Set up volume mounts for the frontend service to sync source code and node_modules.",
+            "dependencies": [
+              1
+            ],
+            "details": "Configure Dockerfile to mount source code and node_modules directories for live updates.",
+            "status": "done",
+            "testStrategy": "Verify file changes in the host reflect inside the container."
+          },
+          {
+            "id": 4,
+            "title": "Configure Backend Volume Mounts",
+            "description": "Set up volume mounts for the backend service to sync source code and node_modules.",
+            "dependencies": [
+              2
+            ],
+            "details": "Configure Dockerfile to mount source code and node_modules directories for live updates.",
+            "status": "done",
+            "testStrategy": "Verify file changes in the host reflect inside the container."
+          },
+          {
+            "id": 5,
+            "title": "Test Container Configurations",
+            "description": "Test both frontend and backend Docker configurations to ensure proper setup and functionality.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Build and run both Dockerfiles. Check for errors and ensure volume mounts work as expected.",
+            "status": "done",
+            "testStrategy": "Run containers and verify they start correctly. Check volume mounts by modifying files and observing changes in containers."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Implement Basic Code Scaffolding",
+        "description": "Set up minimal codebases for frontend and backend.",
+        "details": "Initialize a React app with Vite and a basic 'Hello World' component for the frontend. Set up an Express server with TypeScript and a basic route handler for the backend.",
+        "testStrategy": "Run both services and access the frontend at localhost:3000 and backend at localhost:4000. Verify 'Hello World' displays and backend route responds.",
+        "priority": "medium",
+        "dependencies": [
+          2
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize React App with Vite",
+            "description": "Set up a new React application using Vite.",
+            "dependencies": [],
+            "details": "Use Vite to create a new React project. Ensure the project structure is set up correctly.",
+            "status": "done",
+            "testStrategy": "Run the app and access it at localhost:3000 to verify it displays 'Hello World'."
+          },
+          {
+            "id": 2,
+            "title": "Create 'Hello World' Component",
+            "description": "Develop a basic 'Hello World' component for the React app.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement a simple React component that renders 'Hello World' on the screen.",
+            "status": "done",
+            "testStrategy": "Ensure the component renders correctly in the browser."
+          },
+          {
+            "id": 3,
+            "title": "Set Up Express Server with TypeScript",
+            "description": "Initialize an Express server using TypeScript.",
+            "dependencies": [],
+            "details": "Create a new Express project with TypeScript configuration. Set up the basic server structure.",
+            "status": "done",
+            "testStrategy": "Start the server and ensure it runs without errors."
+          },
+          {
+            "id": 4,
+            "title": "Implement Basic Route Handler",
+            "description": "Add a basic route handler to the Express server.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create a route that responds with 'Hello World' when accessed.",
+            "status": "done",
+            "testStrategy": "Access the route at localhost:4000 and verify it returns 'Hello World'."
+          },
+          {
+            "id": 5,
+            "title": "Verify Frontend and Backend Setup",
+            "description": "Test the integration of the frontend and backend setups.",
+            "dependencies": [
+              2,
+              4
+            ],
+            "details": "Ensure both the React app and Express server are running and accessible.",
+            "status": "done",
+            "testStrategy": "Access the frontend at localhost:3000 and backend at localhost:4000 to verify both display 'Hello World' correctly."
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Create Basic Makefile",
+        "description": "Develop Makefile for starting and stopping services.",
+        "details": "Add `make dev` to start services using Docker Compose. Add `make down` to stop and clean up containers. Include basic error checking for Docker and Make availability.",
+        "testStrategy": "Execute `make dev` and `make down` commands. Confirm services start and stop as expected without errors.",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          2,
+          3
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize Makefile Structure",
+            "description": "Create the initial structure of the Makefile.",
+            "dependencies": [],
+            "details": "Set up a new Makefile in the project root directory. Define placeholders for 'dev' and 'down' targets.",
+            "status": "done",
+            "testStrategy": "Ensure the Makefile is recognized by running 'make' with no targets."
+          },
+          {
+            "id": 2,
+            "title": "Implement 'make dev' Command",
+            "description": "Add 'make dev' target to start services using Docker Compose.",
+            "dependencies": [
+              1
+            ],
+            "details": "Define the 'dev' target in the Makefile to execute 'docker-compose up'. Ensure it starts all services defined in the Docker Compose file.",
+            "status": "done",
+            "testStrategy": "Run 'make dev' and verify all services start without errors."
+          },
+          {
+            "id": 3,
+            "title": "Implement 'make down' Command",
+            "description": "Add 'make down' target to stop and clean up Docker containers.",
+            "dependencies": [
+              1
+            ],
+            "details": "Define the 'down' target in the Makefile to execute 'docker-compose down'. Ensure it stops all running containers and removes them.",
+            "status": "done",
+            "testStrategy": "Run 'make down' and verify all services stop and containers are removed."
+          },
+          {
+            "id": 4,
+            "title": "Add Error Checking for Docker Availability",
+            "description": "Include checks for Docker and Make availability in the Makefile.",
+            "dependencies": [
+              1
+            ],
+            "details": "Add pre-checks in the Makefile to verify Docker and Make are installed and accessible before executing any targets.",
+            "status": "done",
+            "testStrategy": "Test by running 'make dev' and 'make down' with Docker stopped to ensure error messages are displayed."
+          },
+          {
+            "id": 5,
+            "title": "Document Makefile Usage",
+            "description": "Create documentation for using the Makefile commands.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Write a section in the project README explaining how to use 'make dev' and 'make down'. Include troubleshooting tips for common errors.",
+            "status": "done",
+            "testStrategy": "Review documentation for clarity and accuracy. Ensure instructions are easy to follow."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Set Up Database with Prisma",
+        "description": "Configure PostgreSQL and Prisma ORM for the backend.",
+        "details": "Define a basic Prisma schema with example tables. Set up initial migration and database connection in the backend. Create a seed script for populating the database with sample data.",
+        "testStrategy": "Run Prisma migrations and seed script. Verify database tables are created and populated with sample data.",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Install PostgreSQL and Prisma",
+            "description": "Install PostgreSQL and Prisma ORM in the development environment.",
+            "dependencies": [],
+            "details": "Use package managers to install PostgreSQL and Prisma CLI. Ensure PostgreSQL service is running.",
+            "status": "done",
+            "testStrategy": "Verify PostgreSQL service is active and Prisma CLI is accessible."
+          },
+          {
+            "id": 2,
+            "title": "Define Prisma Schema",
+            "description": "Create a basic Prisma schema with example tables.",
+            "dependencies": [
+              1
+            ],
+            "details": "Define tables such as User and Post in the Prisma schema file. Use appropriate data types.",
+            "status": "done",
+            "testStrategy": "Run `prisma validate` to ensure schema is correctly defined."
+          },
+          {
+            "id": 3,
+            "title": "Set Up Initial Migration",
+            "description": "Create and apply the initial database migration using Prisma.",
+            "dependencies": [
+              2
+            ],
+            "details": "Use `prisma migrate dev` to create and apply the migration. Ensure tables are created in PostgreSQL.",
+            "status": "done",
+            "testStrategy": "Check PostgreSQL to confirm tables are created as per schema."
+          },
+          {
+            "id": 4,
+            "title": "Configure Database Connection",
+            "description": "Set up the database connection in the backend using Prisma.",
+            "dependencies": [
+              3
+            ],
+            "details": "Update the backend configuration to connect to PostgreSQL using Prisma. Ensure environment variables are set.",
+            "status": "done",
+            "testStrategy": "Run the backend server and verify connection to PostgreSQL is successful."
+          },
+          {
+            "id": 5,
+            "title": "Create Seed Script",
+            "description": "Develop a seed script to populate the database with sample data.",
+            "dependencies": [
+              4
+            ],
+            "details": "Write a script using Prisma Client to insert sample data into the database tables.",
+            "status": "done",
+            "testStrategy": "Execute the seed script and verify sample data is inserted into the database."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Implement Backend Health Endpoint",
+        "description": "Develop a health check endpoint for the backend.",
+        "details": "Create a `/health` endpoint in the backend that checks Express server, PostgreSQL connection via Prisma, and Redis connection via ioredis. Return JSON with status of all services.",
+        "testStrategy": "Access the `/health` endpoint and verify it returns correct statuses for all services. Simulate failures and ensure appropriate error messages are returned.",
+        "priority": "high",
+        "dependencies": [
+          5
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Set Up Express Server Health Check",
+            "description": "Implement a health check for the Express server.",
+            "dependencies": [],
+            "details": "Create a route at `/health` to check if the Express server is running.",
+            "status": "done",
+            "testStrategy": "Access `/health` and verify server status is 'OK'."
+          },
+          {
+            "id": 2,
+            "title": "Integrate PostgreSQL Health Check",
+            "description": "Add a check for PostgreSQL connection using Prisma.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use Prisma to query the database and confirm connection status.",
+            "status": "done",
+            "testStrategy": "Simulate database connection issues and verify error handling."
+          },
+          {
+            "id": 3,
+            "title": "Add Redis Health Check",
+            "description": "Implement a health check for Redis using ioredis.",
+            "dependencies": [
+              1
+            ],
+            "details": "Connect to Redis and verify the connection status in the `/health` endpoint.",
+            "status": "done",
+            "testStrategy": "Disconnect Redis and ensure the endpoint returns an error status."
+          },
+          {
+            "id": 4,
+            "title": "Combine Service Statuses in JSON Response",
+            "description": "Aggregate statuses of all services into a single JSON response.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Ensure the `/health` endpoint returns a JSON object with statuses of Express, PostgreSQL, and Redis.",
+            "status": "done",
+            "testStrategy": "Verify JSON structure and content for all service statuses."
+          },
+          {
+            "id": 5,
+            "title": "Implement Error Handling and Logging",
+            "description": "Add error handling and logging for the health check endpoint.",
+            "dependencies": [
+              4
+            ],
+            "details": "Log errors and handle exceptions gracefully in the `/health` endpoint.",
+            "status": "done",
+            "testStrategy": "Check logs for error messages and verify graceful error responses."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Integrate Frontend with Backend",
+        "description": "Connect frontend to backend health endpoint.",
+        "details": "Develop a frontend component that calls the backend `/health` endpoint and displays service statuses. Ensure full stack communication is functional.",
+        "testStrategy": "Load the frontend and verify it displays the health status of backend services correctly. Test with different backend statuses.",
+        "priority": "medium",
+        "dependencies": [
+          6
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Frontend Component for Health Status",
+            "description": "Develop a frontend component to call the backend `/health` endpoint.",
+            "dependencies": [],
+            "details": "Implement a React component that fetches data from the `/health` endpoint and displays the status of backend services.",
+            "status": "done",
+            "testStrategy": "Load the component and verify it displays the correct health status."
+          },
+          {
+            "id": 2,
+            "title": "Set Up API Service in Frontend",
+            "description": "Configure the frontend to communicate with the backend API.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use Axios or Fetch API to set up a service for making HTTP requests to the backend `/health` endpoint.",
+            "status": "done",
+            "testStrategy": "Test API calls in isolation to ensure they return expected results."
+          },
+          {
+            "id": 3,
+            "title": "Implement Error Handling for API Calls",
+            "description": "Add error handling for failed API requests in the frontend component.",
+            "dependencies": [
+              2
+            ],
+            "details": "Ensure the frontend component gracefully handles errors, displaying user-friendly messages when the API call fails.",
+            "status": "done",
+            "testStrategy": "Simulate API failures and verify error messages are displayed correctly."
+          },
+          {
+            "id": 4,
+            "title": "Integrate Frontend Component into Application",
+            "description": "Integrate the health status component into the main application layout.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Embed the health status component within the main application, ensuring it fits the overall design and layout.",
+            "status": "done",
+            "testStrategy": "Verify the component is visible and functional within the application."
+          },
+          {
+            "id": 5,
+            "title": "Conduct End-to-End Testing",
+            "description": "Perform end-to-end testing to ensure full stack communication is functional.",
+            "dependencies": [
+              4
+            ],
+            "details": "Test the entire flow from the frontend to the backend, ensuring the health status is accurately displayed and updated.",
+            "status": "done",
+            "testStrategy": "Use tools like Cypress or Selenium to automate end-to-end tests, verifying the health status updates correctly."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Enhance Documentation",
+        "description": "Create comprehensive README and documentation.",
+        "details": "Write a README with installation steps, service URLs, Make commands, and troubleshooting tips. Include architecture overview and usage instructions.",
+        "testStrategy": "Review documentation for completeness and clarity. Ensure all steps are accurate and easy to follow.",
+        "priority": "medium",
+        "dependencies": [
+          7
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Draft Installation Steps",
+            "description": "Create detailed installation steps for the README.",
+            "dependencies": [],
+            "details": "Include prerequisites, setup commands, and environment configuration.",
+            "status": "done",
+            "testStrategy": "Verify steps by setting up a new environment."
+          },
+          {
+            "id": 2,
+            "title": "Document Service URLs and Make Commands",
+            "description": "List all service URLs and Make commands in the README.",
+            "dependencies": [
+              1
+            ],
+            "details": "Provide URLs for accessing services and document Make commands for common tasks.",
+            "status": "done",
+            "testStrategy": "Test each URL and command to ensure accuracy."
+          },
+          {
+            "id": 3,
+            "title": "Write Troubleshooting Tips",
+            "description": "Add a section for troubleshooting common issues.",
+            "dependencies": [
+              1
+            ],
+            "details": "Include solutions for common errors and FAQs.",
+            "status": "done",
+            "testStrategy": "Review tips for clarity and relevance."
+          },
+          {
+            "id": 4,
+            "title": "Create Architecture Overview",
+            "description": "Develop an architecture overview diagram and description.",
+            "dependencies": [],
+            "details": "Illustrate system components and interactions.",
+            "status": "done",
+            "testStrategy": "Ensure the diagram is clear and matches the system design."
+          },
+          {
+            "id": 5,
+            "title": "Draft Usage Instructions",
+            "description": "Write detailed usage instructions for end-users.",
+            "dependencies": [
+              1,
+              2,
+              4
+            ],
+            "details": "Explain how to use the system's features and functionalities.",
+            "status": "done",
+            "testStrategy": "Test instructions by performing user tasks."
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Implement Enhanced Logging",
+        "description": "Add colored logs and progress indicators.",
+        "details": "Enhance logging with colored output for different log levels. Add startup progress indicators showing which services are starting. Display a success message when all services are ready.",
+        "testStrategy": "Start services and observe logs. Verify colors and progress indicators display correctly. Confirm success message appears when services are ready.",
+        "priority": "low",
+        "dependencies": [
+          4,
+          7
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Integrate Colored Log Output",
+            "description": "Implement colored output for different log levels in the logging system.",
+            "dependencies": [],
+            "details": "Use a logging library that supports color coding, such as Winston or Bunyan. Configure colors for error, warning, info, and debug levels.",
+            "status": "done",
+            "testStrategy": "Log messages at each level and verify color output."
+          },
+          {
+            "id": 2,
+            "title": "Develop Startup Progress Indicators",
+            "description": "Add progress indicators to show which services are starting during application startup.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement a progress bar or spinner that updates as each service initializes. Use a library like ora for terminal spinners.",
+            "status": "done",
+            "testStrategy": "Start the application and verify the progress indicator updates correctly."
+          },
+          {
+            "id": 3,
+            "title": "Display Success Message on Service Readiness",
+            "description": "Show a success message when all services are fully initialized and ready.",
+            "dependencies": [
+              2
+            ],
+            "details": "Once all services report readiness, display a success message in the logs. Ensure this message is distinct and easily noticeable.",
+            "status": "done",
+            "testStrategy": "Start all services and confirm the success message appears once they are ready."
+          },
+          {
+            "id": 4,
+            "title": "Refactor Logging Configuration",
+            "description": "Refactor the logging configuration to support new features.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Update the logging configuration file to include settings for colored logs and progress indicators. Ensure backward compatibility.",
+            "status": "done",
+            "testStrategy": "Review configuration changes and test logging output for correctness."
+          },
+          {
+            "id": 5,
+            "title": "Document Enhanced Logging Features",
+            "description": "Update documentation to include new logging features and usage instructions.",
+            "dependencies": [
+              4
+            ],
+            "details": "Add sections to the documentation detailing how to use colored logs and progress indicators. Include examples and troubleshooting tips.",
+            "status": "done",
+            "testStrategy": "Review documentation for clarity and completeness."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Add Additional Makefile Targets",
+        "description": "Develop additional convenience commands in Makefile.",
+        "details": "Add targets like `make logs`, `make seed`, `make clean`, `make restart`, and `make shell`. Implement service filtering for logs and error handling for common issues.",
+        "testStrategy": "Test each Makefile target to ensure it performs the intended action. Verify logs can be filtered by service and commands handle errors gracefully.",
+        "priority": "low",
+        "dependencies": [
+          4
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement 'make logs' Target",
+            "description": "Develop the 'make logs' target to display service logs with filtering capabilities.",
+            "dependencies": [],
+            "details": "Add a Makefile target 'logs' that uses Docker Compose to display logs. Implement service filtering to allow logs from specific services to be shown.",
+            "status": "done",
+            "testStrategy": "Run 'make logs' and verify logs are displayed. Test service filtering by specifying a service name."
+          },
+          {
+            "id": 2,
+            "title": "Implement 'make seed' Target",
+            "description": "Create the 'make seed' target to populate the database with initial data.",
+            "dependencies": [],
+            "details": "Add a Makefile target 'seed' that runs the database seed script using Prisma. Ensure it connects to the database and populates it with sample data.",
+            "status": "done",
+            "testStrategy": "Execute 'make seed' and verify the database is populated with the expected data."
+          },
+          {
+            "id": 3,
+            "title": "Implement 'make clean' Target",
+            "description": "Develop the 'make clean' target to remove temporary files and containers.",
+            "dependencies": [],
+            "details": "Add a Makefile target 'clean' that removes Docker containers and temporary files. Ensure it handles errors gracefully if no containers are running.",
+            "status": "done",
+            "testStrategy": "Run 'make clean' and confirm all temporary files and containers are removed without errors."
+          },
+          {
+            "id": 4,
+            "title": "Implement 'make restart' Target",
+            "description": "Create the 'make restart' target to restart all services.",
+            "dependencies": [],
+            "details": "Add a Makefile target 'restart' that stops and then starts all services using Docker Compose. Ensure it handles errors if services are not running.",
+            "status": "done",
+            "testStrategy": "Execute 'make restart' and verify all services stop and start correctly."
+          },
+          {
+            "id": 5,
+            "title": "Implement 'make shell' Target",
+            "description": "Develop the 'make shell' target to open a shell in a running service container.",
+            "dependencies": [],
+            "details": "Add a Makefile target 'shell' that opens a shell in a specified service container using Docker Compose. Ensure it handles errors if the service is not running.",
+            "status": "done",
+            "testStrategy": "Run 'make shell' with a service name and verify a shell opens in the correct container."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2025-11-29T01:40:36.454Z",
+      "updated": "2025-11-29T03:40:07.078Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

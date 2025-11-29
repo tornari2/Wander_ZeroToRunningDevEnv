@@ -1,0 +1,83 @@
+# Node.js Dependencies
+# Don't index node_modules - they're huge and change frequently
+node_modules/
+**/node_modules/
+
+# Build Outputs
+# Generated files don't need to be indexed
+dist/
+build/
+out/
+.next/
+*.tsbuildinfo
+
+# Docker Volumes and Data
+# Large binary data that doesn't need indexing
+postgres_data/
+redis_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+# Log files are typically large and not useful for code context
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Coverage Reports
+# Generated test coverage files
+coverage/
+.nyc_output/
+*.lcov
+htmlcov/
+
+# Cache Directories
+# Cache files don't provide useful context
+.cache/
+.parcel-cache/
+.vite/
+.npm/
+.eslintcache
+.stylelintcache
+.rpt2_cache/
+.rts2_cache_*/
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Large Binary Files
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Lock Files (optional - sometimes useful to index)
+# Uncomment if you don't want lock files indexed
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Optional: Large Documentation Files
+# Uncomment if you don't want large docs indexed (they're already in memory bank)
+# *.pdf
+# *.epub
+
+# Note: We DO want to index:
+# - Source code (src/, frontend/, backend/)
+# - Configuration files (.env.example, package.json, tsconfig.json, etc.)
+# - Documentation (README.md, memory-bank/, docs/)
+# - Docker files (Dockerfile, docker-compose.yml)
+# - Makefile
+

@@ -1,0 +1,345 @@
+<context>
+# Overview
+The Zero-to-Running Developer Environment provides a frictionless onboarding experience for Wander engineers. With a single command (`make dev`), developers can launch a fully functional local environment powered by Docker Compose. This environment includes:
+
+- Frontend: React + TypeScript + Tailwind CSS (Vite)
+- Backend API: Node.js + Express.js + TypeScript  
+- PostgreSQL Database: Version 16 with Prisma ORM
+- Redis Cache: Version 7
+
+This project eliminates manual environment setup, reduces onboarding time from hours/days to minutes, and ensures every engineer develops against an identical, reproducible environment.
+
+**Key Value Proposition:** Clone the repository, run `make dev`, and start coding in under 10 minutes.
+
+# Core Features
+
+## Single Command Setup
+- `make dev` command launches entire multi-service stack (frontend, backend, database, cache)
+- Automatic service dependency ordering with health checks
+- Single command to tear down: `make down`
+
+## Hot Reload Development
+- Frontend hot reload via Vite HMR (Hot Module Replacement)
+- Backend hot reload via tsx watch (module reload without process restart)
+- Instant feedback on code changes without manual restarts
+
+## Containerized Services
+- All services run in isolated Docker containers
+- PostgreSQL database with persistent volumes
+- Redis cache for development
+- Internal Docker networking between services
+
+## Deep Health Checks
+- Backend health endpoint verifies Express server, PostgreSQL connection, and Redis connection
+- All services have health checks that verify actual functionality, not just process existence
+- Services wait for dependencies to be healthy before starting
+
+## Configuration Management
+- `.env.example` template with all required variables documented
+- Auto-generation of `.env` from `.env.example` if missing
+- Configurable ports and settings via environment variables
+
+## Developer Experience
+- Comprehensive README with step-by-step onboarding
+- Clear error messages with actionable guidance
+- Colored logs and progress indicators
+- Additional Makefile targets for common operations (logs, seed, clean, restart, shell)
+
+# User Experience
+
+## Target Users
+- New engineers joining Wander (want effortless setup)
+- Existing engineers switching repositories (want consistency)
+- Fullstack engineers needing both frontend and backend (want hot reload)
+- Backend engineers wanting consistent database/cache environments
+
+## User Journey
+1. Clone repository
+2. Copy `.env.example` to `.env` (or auto-generated)
+3. Run `make dev`
+4. Wait for all services to start (with progress indicators)
+5. See success message with all service URLs
+6. Start coding immediately with hot reload enabled
+
+## User Stories
+- As a new developer, I want to clone the repo and run `make dev` to start all services so I can begin coding immediately
+- As a developer, I want hot reload for both frontend and backend so my changes are reflected instantly
+- As a new hire, I want to avoid installing Postgres/Redis manually so I can focus on learning the codebase
+- As a developer, I want a single command (`make down`) to tear everything down cleanly
+- As an ops-savvy developer, I want configuration in `.env` files so I can customize ports and settings
+- As a developer, I want health checks to verify all services are working so I know the environment is ready
+</context>
+
+<PRD>
+# Technical Architecture
+
+## System Components
+- **Frontend Container**: React 18+ with TypeScript, Vite build tool, Tailwind CSS, accessible at localhost:3000
+- **Backend Container**: Node.js 20 LTS, Express.js framework, TypeScript, accessible at localhost:4000
+- **PostgreSQL Container**: PostgreSQL 16 (official Alpine image), accessible at localhost:5432, persistent volume for data
+- **Redis Container**: Redis 7 (official Alpine image), accessible at localhost:6379
+
+## Container Orchestration
+- Docker Compose for service orchestration
+- Internal Docker bridge network for service communication
+- Named volumes for persistent data (PostgreSQL) and performance (node_modules)
+- Volume mounts for source code to enable hot reload
+
+## Data Flow
+- User Browser → Frontend (localhost:3000) → Backend (localhost:4000) → PostgreSQL/Redis
+- Services communicate via Docker internal network
+- Port mapping exposes services to host machine
+
+## Technology Stack
+- **Frontend**: React 18+, TypeScript 5.x, Vite 5.x, Tailwind CSS 3.x, npm
+- **Backend**: Node.js 20 LTS, Express.js 4.x, TypeScript 5.x, tsx (hot reload), Prisma 5.x ORM, ioredis 5.x
+- **Infrastructure**: Docker Compose 2.x, PostgreSQL 16, Redis 7
+- **Tooling**: Make (command wrapper), Git
+
+## Health Check Implementation
+- Backend `/health` endpoint: Verifies Express server responds, PostgreSQL connection works (via Prisma), Redis connection works (via ioredis PING)
+- Returns JSON with status of all services
+- Docker health checks configured for all containers
+
+## Service Dependencies
+- Frontend depends on Backend (waits for backend health check)
+- Backend depends on PostgreSQL and Redis (waits for both to be healthy)
+- PostgreSQL and Redis have no dependencies (start first)
+
+# Development Roadmap
+
+## Phase 1: Foundation (P0 Core)
+**Goal**: Get basic environment running with minimal functionality
+
+### Docker Infrastructure
+- Create `docker-compose.yml` with all 4 services (frontend, backend, postgres, redis)
+- Configure internal networking and port mappings
+- Set up basic health checks for all services
+- Create service dependency ordering (PostgreSQL/Redis → Backend → Frontend)
+
+### Container Setup
+- Create `frontend/Dockerfile` with Node 20 Alpine, Vite configuration
+- Create `backend/Dockerfile` with Node 20 Alpine, tsx for hot reload
+- Configure volume mounts for source code and node_modules
+- Set up working directories and non-root users
+
+### Basic Makefile
+- `make dev` command that starts docker-compose
+- `make down` command that stops and cleans up containers
+- Basic error checking for Docker and Make availability
+
+### Minimal Code Scaffolding
+- Frontend: React app with Vite, basic "Hello World" component
+- Backend: Express server with TypeScript, basic route handler
+- Package.json files for both with minimal dependencies
+
+### Environment Configuration
+- Create `.env.example` with all required variables documented
+- Basic environment variable setup in docker-compose.yml
+
+## Phase 2: Enhanced Functionality (P0 Complete)
+**Goal**: Complete all P0 requirements with full functionality
+
+### Deep Health Checks
+- Implement backend `/health` endpoint that checks Express, PostgreSQL (via Prisma), and Redis (via ioredis)
+- Configure Docker health checks to use `/health` endpoint
+- Frontend health check via HTTP GET to Vite dev server
+- PostgreSQL health check via `pg_isready`
+- Redis health check via `redis-cli ping`
+
+### Service Integration
+- Set up Prisma ORM in backend with minimal schema (1-2 example tables)
+- Configure Prisma client and database connection
+- Set up ioredis client for Redis connection
+- Create backend health endpoint that demonstrates DB + Redis connectivity
+- Create frontend component that calls backend `/health` endpoint
+
+### Database Setup
+- Prisma schema file with minimal example (e.g., User table)
+- Initial Prisma migration
+- Database seed script with sample data
+- `make seed` command to run seed script
+
+### Enhanced Makefile
+- `make logs` command to view service logs
+- `make seed` command to seed database
+- Auto-generate `.env` from `.env.example` if missing
+- Improved error messages for common issues
+
+### Documentation
+- Comprehensive README.md with:
+  - Prerequisites and installation
+  - Step-by-step onboarding instructions
+  - Service URLs and endpoints
+  - Available Make commands
+  - Troubleshooting section
+  - Architecture overview
+
+### Hot Reload Verification
+- Verify Vite HMR works for frontend changes
+- Verify tsx watch works for backend changes (no process restart)
+- Test that changes reflect immediately
+
+## Phase 3: Developer Experience (P1)
+**Goal**: Enhance developer experience with better feedback and tooling
+
+### Enhanced Logging
+- Colored output for logs (green=success, yellow=warning, red=error)
+- Startup progress indicators showing which services are starting
+- Clear separation of logs per service
+- Friendly success message: "✅ All services ready! Frontend: http://localhost:3000, Backend: http://localhost:4000"
+
+### Port Conflict Handling
+- Detect if ports are already in use
+- Show helpful warning messages with instructions
+- Document how to change ports in `.env`
+- Provide fallback port suggestions in error messages
+
+### Additional Makefile Targets
+- `make clean` - Remove all containers, volumes, and networks (fresh start)
+- `make restart` - Restart all services
+- `make shell service=<name>` - Open shell in specified container
+- Enhanced `make logs` with service filtering
+
+### Configuration Enhancements
+- Comprehensive comments in `.env.example` explaining each variable
+- Clear documentation of environment variables in README
+- Validation of required environment variables on startup
+
+### Code Examples
+- Example Prisma query in backend code
+- Example Redis usage in backend code
+- Frontend example showing API call to backend
+- Clear code comments and documentation
+
+### Documentation Refinements
+- Expand troubleshooting section with common issues and solutions
+- Add customization guide for extending the template
+- Add architecture diagrams reference
+- Cross-platform testing documentation
+
+# Logical Dependency Chain
+
+## Foundation First (Phase 1)
+1. **Docker Infrastructure** - Must be done first (everything depends on it)
+   - docker-compose.yml with service definitions
+   - Basic networking and port mappings
+   - This enables all other work
+
+2. **Container Definitions** - Required for services to run
+   - Frontend Dockerfile
+   - Backend Dockerfile
+   - Can be done in parallel with docker-compose.yml
+
+3. **Basic Code Scaffolding** - Minimum code to verify containers work
+   - Minimal React app
+   - Minimal Express server
+   - These can be very simple initially
+
+4. **Basic Makefile** - Enables `make dev` command
+   - Wraps docker-compose commands
+   - Provides simple interface
+
+## Integration Layer (Phase 2)
+5. **Database Setup** - Backend needs this
+   - Prisma ORM configuration
+   - Schema definition
+   - Migration setup
+   - Must be done before backend can use database
+
+6. **Backend Health Endpoint** - Requires database connection
+   - Implement `/health` endpoint
+   - Integrate Prisma client
+   - Integrate Redis client
+   - Test all connections
+
+7. **Frontend Integration** - Requires backend to be working
+   - Frontend component calling backend `/health`
+   - Verify full stack communication
+
+8. **Documentation** - Can be done in parallel, but needs all pieces working
+   - Update README with actual service URLs
+   - Document actual commands and workflows
+
+## Enhancement Layer (Phase 3)
+9. **Enhanced Logging** - Improves experience but not required for functionality
+   - Add colors and progress indicators
+   - Can be done incrementally
+
+10. **Additional Makefile Targets** - Convenience features
+    - Each target can be added independently
+    - No dependencies between them
+
+11. **Port Conflict Handling** - Quality of life improvement
+    - Can be added after basic functionality works
+
+# Risks and Mitigations
+
+## Technical Challenges
+
+### Docker Compatibility
+- **Risk**: Different Docker versions or configurations may cause issues
+- **Mitigation**: Use widely-supported Docker Compose features, test on multiple platforms, provide clear Docker version requirements
+
+### Port Conflicts
+- **Risk**: Default ports may already be in use on developer machines
+- **Mitigation**: Make all ports configurable via `.env`, provide clear error messages, document port customization
+
+### Health Check Reliability
+- **Risk**: Health checks may be too strict or too lenient
+- **Mitigation**: Implement deep health checks that verify actual functionality, add retry logic, provide clear error messages
+
+## MVP Scope
+
+### Feature Creep
+- **Risk**: Trying to add too many features beyond P0/P1
+- **Mitigation**: Strictly adhere to P0 + P1 scope defined in PRD, defer P2 features to future iterations
+
+### Over-Engineering
+- **Risk**: Making the template too complex for a starter
+- **Mitigation**: Keep code examples minimal ("Hello World" level), focus on environment setup not application features
+
+## Resource Constraints
+
+### Developer Time
+- **Risk**: Implementation may take longer than expected
+- **Mitigation**: Phase implementation allows incremental progress, Phase 1 gets basic functionality working quickly
+
+### Cross-Platform Testing
+- **Risk**: May not work identically on macOS, Linux, WSL2
+- **Mitigation**: Test on all platforms during development, use platform-agnostic Docker features
+
+# Appendix
+
+## Success Criteria
+- New developer can clone repo and run `make dev` successfully in < 10 minutes
+- All 4 services start and pass health checks
+- Frontend accessible at localhost:3000, Backend at localhost:4000
+- Hot reload works for both frontend and backend
+- `make down` stops all services cleanly
+- Database persists data between restarts
+- Works on macOS, Linux, and WSL2
+
+## Out of Scope (P2 - Future)
+- Docker Compose profiles
+- Local HTTPS
+- Pre-commit hooks
+- Migration auto-watcher
+- Performance hints
+- Kubernetes deployment
+- CI/CD pipelines
+- Production secrets management
+
+## Technical Specifications
+- Node.js 20 LTS
+- Express.js 4.x
+- React 18+
+- TypeScript 5.x
+- Prisma 5.x
+- PostgreSQL 16
+- Redis 7
+- Docker Compose 2.x
+- Vite 5.x
+- Tailwind CSS 3.x
+</PRD>
+
